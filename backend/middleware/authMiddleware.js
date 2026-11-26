@@ -13,7 +13,7 @@ export const verifyToken = (req, res, next) => {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         req.user = decoded;                                         // { id, role } from when we signed it
         next();
-    } catch (error) {
+    } catch {
         return res.status(401).json({ success: false, error: "Invalid or expired token" });
     }
 };

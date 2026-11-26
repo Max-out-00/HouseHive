@@ -6,31 +6,35 @@ export const loginUser = async (req, res) => {
     const { email, password } = req.body;
 
     if (!email || !password) {
-        return res.send("Some feilds are missing ")
+        return res.status(400).json({ success: false, error: "Email and password are required" });
     }
-    const result = await pool.query(
-        `SELECT id, name, email, password_hash, role FROM users WHERE email = $1`,
-        [email]
-    )
-    if (result.rows.length === 0) {
-        return res.send("No user with this email exist");
-    }
+    try {
+        const result = await pool.query(
+            `SELECT id, name, email, password_hash, role FROM users WHERE lower(email) = lower($1)`,
+            [email.trim()]
+        );
+        if (result.rows.length === 0) {
+            return res.status(401).json({ success: false, error: "Invalid email or password" });
+        }
 
-    const user = result.rows[0];        // to use the row actually
-    
-    const matchPassword = await bycrypt.compare(password, user.password_hash);
-    if (!matchPassword) {
-        return res.send("Wrong password")
-    }
+        const user = result.rows[0];
+        const matchPassword = await bycrypt.compare(password, user.password_hash);
+        if (!matchPassword) {
+            return res.status(401).json({ success: false, error: "Invalid email or password" });
+        }
 
-    const token = jwt.sign(
-        { id: user.id, role: user.role },
-        process.env.JWT_SECRET,
-        { expiresIn: '7d' }
-    );
-    return res.json({
-        success: true,
-        token,
-        user: { id: user.id, name: user.name, email: user.email, role: user.role }
-    });
+        const token = jwt.sign(
+            { id: user.id, role: user.role },
+            process.env.JWT_SECRET,
+            { expiresIn: '7d' }
+        );
+        return res.json({
+            success: true,
+            token,
+            user: { id: user.id, name: user.name, email: user.email, role: user.role }
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ success: false, error: "Server error" });
+    }
 };

@@ -7,8 +7,8 @@ const router = express.Router();
 
 router.get('/host', verifyToken, getBookingsForHost);
 router.patch('/:id/status', verifyToken, updateBookingStatus);
-router.get('/renter/:renterId', getBookingsByRenter);
-router.get('/property/:propertyId', getBookingsByProperty);
+router.get('/renter/:renterId', verifyToken, getBookingsByRenter);
+router.get('/property/:propertyId', verifyToken, getBookingsByProperty);
 router.post('/', verifyToken, createBooking);
 
 

@@ -58,7 +58,7 @@ function PropertyDetails() {
       {user ? (
         <form onSubmit={handleBooking}>
           {bookingError && <p className="form-message">{bookingError}</p>}{bookingSuccess && <p className="success">{bookingSuccess}</p>}
-          <div className="field"><label>Move-in date</label><input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} required /></div><div className="field"><label>Move-out date</label><input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} required /></div><button className="button" type="submit">Request to book</button>
+          <div className="field"><label>Move-in date</label><input type="date" min={new Date().toISOString().split('T')[0]} value={startDate} onChange={(e) => setStartDate(e.target.value)} required /></div><div className="field"><label>Move-out date</label><input type="date" min={startDate || new Date().toISOString().split('T')[0]} value={endDate} onChange={(e) => setEndDate(e.target.value)} required /></div><button className="button" type="submit">Request to book</button>
         </form>
       ) : (
         <p className="muted">Please log in to book this property.</p>)}

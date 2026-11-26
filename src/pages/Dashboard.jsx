@@ -14,7 +14,7 @@ function Dashboard() {
       try {
         const res = await axiosInstance.get('/bookings/host');
         setHostBookings(res.data.bookings);
-      } catch (err) {
+      } catch {
         // silently ignore if user has no properties, or handle as needed
       }
     };

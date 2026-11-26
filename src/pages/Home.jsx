@@ -1,14 +1,22 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import heroImage from '../assets/hero.png';
 
 function Home() {
+  const [location, setLocation] = useState('');
+  const navigate = useNavigate();
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+    navigate(location.trim() ? `/listings?location=${encodeURIComponent(location.trim())}` : '/listings');
+  };
   return <main>
     <section className="home-hero">
       <div className="hero-copy">
         <p className="eyebrow">A better place to land</p>
         <h1>Find a home that feels like <em>yours.</em></h1>
         <p className="hero-text">Thoughtful spaces for the way you live, work, and grow. Discover homes with character in places worth calling home.</p>
-        <div className="search-bar"><span>⌕</span><input aria-label="Search location" placeholder="Where do you want to live?" /><Link className="button" to="/listings">Search homes</Link></div>
+        <form className="search-bar" onSubmit={handleSearch}><span>⌕</span><input aria-label="Search location" placeholder="Where do you want to live?" value={location} onChange={(event) => setLocation(event.target.value)} /><button className="button" type="submit">Search homes</button></form>
         <div className="hero-note"><span>●</span> Curated listings, real people, zero guesswork.</div>
       </div>
       <div className="hero-image"><img src={heroImage} alt="A sunlit home surrounded by greenery" /></div>

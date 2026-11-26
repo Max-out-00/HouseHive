@@ -4,7 +4,7 @@ CREATE TABLE users (
     name VARCHAR(255) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
-    phone VARCHAR(15),
+    phone VARCHAR(15) NOT NULL,
     role VARCHAR(20) NOT NULL DEFAULT 'renter' CHECK (role IN ('renter', 'host', 'admin')),
     created_at TIMESTAMP DEFAULT NOW()
 );
@@ -37,7 +37,7 @@ CREATE TABLE bookings (
     renter_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
-    status VARCHAR(20) DEFAULT 'pending', -- pending, confirmed, cancelled
+    status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'confirmed', 'cancelled')),
     created_at TIMESTAMP DEFAULT NOW(),
     CONSTRAINT valid_dates CHECK (end_date > start_date)
 );

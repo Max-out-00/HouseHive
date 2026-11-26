@@ -11,11 +11,13 @@ function CreateListing() {
   const [bathrooms, setBathrooms] = useState('');
   const [images, setImages] = useState([]);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setSubmitting(true);
 
     try {
       // Step 1: create the property
@@ -38,6 +40,8 @@ function CreateListing() {
       navigate(`/properties/${propertyId}`);
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to create listing');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -47,7 +51,7 @@ function CreateListing() {
       {error && <p className="form-message">{error}</p>}
       <div className="form-grid"><div className="field full"><label>Listing title</label><input type="text" placeholder="A bright home in the heart of..." value={title} onChange={(e) => setTitle(e.target.value)} required /></div><div className="field full"><label>Description</label><textarea placeholder="What will people love about living here?" value={description} onChange={(e) => setDescription(e.target.value)} required /></div><div className="field"><label>Monthly price</label><input type="number" placeholder="₹ 25,000" value={price} onChange={(e) => setPrice(e.target.value)} required /></div><div className="field"><label>Location</label><input type="text" placeholder="City, neighbourhood" value={location} onChange={(e) => setLocation(e.target.value)} required /></div><div className="field"><label>Bedrooms</label><input type="number" placeholder="2" value={bedrooms} onChange={(e) => setBedrooms(e.target.value)} required /></div><div className="field"><label>Bathrooms</label><input type="number" placeholder="1" value={bathrooms} onChange={(e) => setBathrooms(e.target.value)} required /></div></div>
       <div className="field"><label>Photos</label><div className="upload-box"><span>Choose a few photos of your home</span><input type="file" multiple accept="image/*" onChange={(e) => setImages(Array.from(e.target.files))} /></div></div>
-      <button className="button" type="submit">Publish listing</button>
+      <button className="button" type="submit" disabled={submitting}>{submitting ? 'Publishing...' : 'Publish listing'}</button>
     </form></main>
   );
 }

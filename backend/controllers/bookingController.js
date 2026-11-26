@@ -7,8 +7,22 @@ export const createBooking = async (req, res) => {
     if (!property_id || !start_date || !end_date) {
         return res.status(400).json({ success: false, error: "Missing required fields" });
     }
+    if (end_date <= start_date) {
+        return res.status(400).json({ success: false, error: "End date must be after start date" });
+    }
     
     try {
+        const property = await pool.query(
+            'SELECT host_id FROM properties WHERE id = $1',
+            [property_id]
+        );
+        if (property.rows.length === 0) {
+            return res.status(404).json({ success: false, error: "Property not found" });
+        }
+        if (property.rows[0].host_id === renter_id) {
+            return res.status(400).json({ success: false, error: "Hosts cannot book their own property" });
+        }
+
         const overlapCheck = await pool.query(
             `SELECT id FROM bookings
              WHERE property_id = $1
@@ -37,6 +51,9 @@ export const createBooking = async (req, res) => {
 
 export const getBookingsByRenter = async (req, res) => {
     const { renterId } = req.params;
+    if (Number(renterId) !== req.user.id) {
+        return res.status(403).json({ success: false, error: "Not authorized to view these bookings" });
+    }
 
     try {
         const result = await pool.query(
@@ -59,8 +76,19 @@ export const getBookingsByProperty = async (req, res) => {
     const { propertyId } = req.params;
 
     try {
+        const ownership = await pool.query(
+            'SELECT id FROM properties WHERE id = $1 AND host_id = $2',
+            [propertyId, req.user.id]
+        );
+        if (ownership.rows.length === 0) {
+            return res.status(403).json({ success: false, error: "Not authorized to view these bookings" });
+        }
         const result = await pool.query(
-            `SELECT * FROM bookings WHERE property_id = $1 ORDER BY start_date`,
+            `SELECT b.*, u.name AS renter_name, u.email AS renter_email
+             FROM bookings b
+             JOIN users u ON u.id = b.renter_id
+             WHERE b.property_id = $1
+             ORDER BY b.start_date`,
             [propertyId]
         );
 
@@ -91,6 +119,23 @@ export const updateBookingStatus = async (req, res) => {
 
         if (check.rows.length === 0) {
             return res.status(403).json({ success: false, error: "Not authorized to update this booking" });
+        }
+
+        if (status === 'confirmed') {
+            const conflict = await pool.query(
+                `SELECT b.id FROM bookings b
+                 JOIN properties p ON p.id = b.property_id
+                 JOIN bookings target ON target.id = $1
+                 WHERE p.host_id = $2
+                   AND b.id != $1
+                   AND b.status = 'confirmed'
+                   AND b.property_id = target.property_id
+                   AND (b.start_date, b.end_date) OVERLAPS (target.start_date, target.end_date)`,
+                [id, hostId]
+            );
+            if (conflict.rows.length > 0) {
+                return res.status(409).json({ success: false, error: "These dates conflict with another confirmed booking" });
+            }
         }
 
         const result = await pool.query(

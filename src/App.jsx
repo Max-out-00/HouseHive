@@ -19,7 +19,7 @@ function App() {
       <Routes>
         <Route path="/dashboard" element={
           <ProtectedRoute><Dashboard /></ProtectedRoute>}/>
-        <Route path="/create-listing" element={<ProtectedRoute><CreateListing /></ProtectedRoute>}/>
+        <Route path="/create-listing" element={<ProtectedRoute role="host"><CreateListing /></ProtectedRoute>}/>
         <Route path="/" element={<Home />} />
         <Route path="/listings" element={<Listings />} />
         <Route path="/properties/:id" element={<PropertyDetails />} />

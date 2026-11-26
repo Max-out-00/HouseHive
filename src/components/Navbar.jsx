@@ -13,7 +13,7 @@ function Navbar() {
           {user && <NavLink to="/dashboard">My stays</NavLink>}
         </div>
         <div className="nav-actions">
-          {user ? <><Link className="button ghost small" to="/create-listing">List a home</Link><button className="text-button" onClick={logout}>Log out</button></> : <><Link className="text-button" to="/login">Log in</Link><Link className="button small" to="/signup">Join HouseHive</Link></>}
+          {user ? <>{user.role === 'host' && <Link className="button ghost small" to="/create-listing">List a home</Link>}<button className="text-button" onClick={logout}>Log out</button></> : <><Link className="text-button" to="/login">Log in</Link><Link className="button small" to="/signup">Join HouseHive</Link></>}
         </div>
       </div>
     </nav>

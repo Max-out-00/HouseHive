@@ -49,6 +49,7 @@
 .field.full { grid-column: 1 / -1; }
 .field label { color: var(--ink); font-size: 13px; font-weight: 700; }
 input, textarea { box-sizing: border-box; width: 100%; border: 1px solid var(--line); background: #fcfcfa; border-radius: 2px; padding: 13px 14px; color: var(--ink); font: inherit; }
+select { box-sizing: border-box; width: 100%; border: 1px solid var(--line); background: #fcfcfa; border-radius: 2px; padding: 13px 14px; color: var(--ink); font: inherit; }
 textarea { min-height: 130px; resize: vertical; }
 input:focus, textarea:focus { outline: 2px solid rgba(232, 117, 91, .35); border-color: var(--coral); }
 .form-message { padding: 12px 14px; background: #fff0eb; color: #a73e2e; margin-bottom: 18px; font-size: 14px; }

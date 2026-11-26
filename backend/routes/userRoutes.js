@@ -1,5 +1,4 @@
 import express from 'express'
-import encrpt from '../controllers/encrpt.js'
 import { loginUser } from '../controllers/authController.js'
 import { registerUser } from '../controllers/userController.js'
 
