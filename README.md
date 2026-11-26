@@ -115,8 +115,5 @@ This is an actively developed portfolio project. Not yet implemented:
 
 ## Author
 
-<<<<<<< HEAD
-Built by Vaibhav Singh Rawat— [github.com/Max-out-00](https://github.com/Max-out-00)
-=======
 Built by Vaibhav Singh Rawat — [github.com/Max-out-00](https://github.com/Max-out-00)
->>>>>>> e258bb74414d5ac5da8d62aa01a2e21e75b75465
+
